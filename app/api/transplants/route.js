@@ -18,7 +18,7 @@ export const POST = handler(async (req, { session }) => {
   const m = await MatchRequest.findById(d.matchId);
   if (!m || m.status !== 'confirmed' || !m.hospital.equals(h._id)) return fail('Only confirmed matches of your hospital can be scheduled.', 400);
   const data = { recipient: m.recipient, hospital: h._id, surgeon: d.surgeon, theatre: d.theatre, scheduledAt: d.scheduledAt };
-  const t = (await Transplant.findOneAndUpdate({ match: m._id, status: 'cancelled' }, { ...data, status: 'scheduled' }, { new: true }))
+  const t = (await Transplant.findOneAndUpdate({ match: m._id, status: 'cancelled' }, { ...data, status: 'scheduled' }, { returnDocument: 'after' }))
     || (await Transplant.create({ match: m._id, ...data }));
   const r = await RecipientProfile.findByIdAndUpdate(m.recipient, { status: 'surgery' });
   await notify(r.user, { title: 'Surgery scheduled', body: d.scheduledAt.toDateString(), type: 'match', link: '/recipient' });

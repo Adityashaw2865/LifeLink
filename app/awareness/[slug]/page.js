@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function ArticlePage({ params }) {
   await connectDB();
-  const a = await Article.findOne({ slug: params.slug, published: true }).lean();
+  const a = await Article.findOne({ slug: (await params).slug, published: true }).lean();
   if (!a) notFound();
   return (
     <>

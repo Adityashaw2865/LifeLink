@@ -17,7 +17,7 @@ export const PATCH = handler(async (req, { session, params }) => {
   if (!MATCH_FLOW[m.status].includes(status)) return fail(`A match that is "${m.status}" cannot become "${status}".`, 409);
   // Conditional updates so that two simultaneous requests cannot both win.
   const prev = m.status;
-  const moved = await MatchRequest.findOneAndUpdate({ _id: m._id, status: prev }, { status, note, decidedBy: session.user.id }, { new: true });
+  const moved = await MatchRequest.findOneAndUpdate({ _id: m._id, status: prev }, { status, note, decidedBy: session.user.id }, { returnDocument: 'after' });
   if (!moved) return fail('This match was just changed. Refresh and try again.', 409);
   const undo = () => MatchRequest.updateOne({ _id: m._id }, { status: prev });
 

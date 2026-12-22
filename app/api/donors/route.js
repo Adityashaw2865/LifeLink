@@ -32,7 +32,7 @@ export const POST = handler(async (req, { session }) => {
   };
   const existing = await DonorProfile.findOne({ user: session.user.id });
   const profile = existing
-    ? await DonorProfile.findByIdAndUpdate(existing._id, payload, { new: true })
+    ? await DonorProfile.findByIdAndUpdate(existing._id, payload, { returnDocument: 'after' })
     : await DonorProfile.create({ ...payload, user: session.user.id, donorId: makeId('DN') });
   await Consent.create({
     user: session.user.id, type: 'donation_pledge', signature: d.signature, ip: ipOf(req),

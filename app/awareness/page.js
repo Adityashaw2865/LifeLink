@@ -8,7 +8,8 @@ import { escapeRegex } from '@/lib/utils';
 export const dynamic = 'force-dynamic';
 
 export default async function Awareness({ searchParams }) {
-  const q = (searchParams.q || '').slice(0, 60), category = searchParams.category || '';
+  const sp = await searchParams;
+  const q = (sp.q || '').slice(0, 60), category = sp.category || '';
   let items = [], categories = [], offline = false;
   try {
     await connectDB();

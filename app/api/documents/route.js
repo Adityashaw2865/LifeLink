@@ -24,7 +24,7 @@ export const GET = handler(async (req, { session }) => {
 // Admin: verify or reject a document.
 export const PATCH = handler(async (req, { session }) => {
   const { id, status } = await body(req, z.object({ id: z.string().regex(/^[a-f\d]{24}$/i), status: z.enum(['verified', 'rejected']) }));
-  const doc = await Document.findByIdAndUpdate(id, { status, reviewedBy: session.user.id }, { new: true });
+  const doc = await Document.findByIdAndUpdate(id, { status, reviewedBy: session.user.id }, { returnDocument: 'after' });
   if (!doc) return fail('Document not found.', 404);
   await audit(req, { actor: session.user, action: `document.${status}`, target: String(doc._id) });
   return ok(doc);
